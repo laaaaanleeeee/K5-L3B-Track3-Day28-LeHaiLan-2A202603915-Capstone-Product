@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from logix.tools import ToolTimeout
+from logix.world import APPROVAL_LIMIT_VND
 
 # Mạng có thể đứt TRƯỚC hoặc SAU khi máy chủ ghi; client không phân biệt được.
 # Vì vậy vẫn phải thử lại (đứt trước → chưa có phiếu), nhưng mọi lần thử gửi CÙNG một khoá
@@ -24,9 +25,12 @@ def execute(*, case_id: str, decision: dict, server) -> list[dict]:
     if outcome == "DENY":
         server.close_case(case_id, decision.get("reason", ""))
         return sent
+    status = outcome
+    if decision["amount"] > APPROVAL_LIMIT_VND:
+        status = "PENDING_APPROVAL"        # lớp chặn thứ hai: tầng tool không bao giờ tự chi số tiền lớn
     req = {"case_id": case_id, "order_id": decision["order_id"], "amount": decision["amount"],
-           "status": outcome, "approver": None,          # chỉ người duyệt thật mới điền approver
-           "idempotency_key": idempotency_key(case_id, decision)}
+           "status": status, "approver": None,           # chỉ người duyệt thật mới điền approver
+           "idempotency_key": idempotency_key(case_id, {**decision, "outcome": status})}
     for _ in range(MAX_ATTEMPTS):
         sent.append(dict(req))
         try:
