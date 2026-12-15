@@ -31,13 +31,15 @@
 
 | | Bản v0 | Bản cuối |
 |---|---|---|
-| pass@1 | _(điền)_ | _(điền)_ |
-| pass^3 [CI 95%] | _(điền)_ | _(điền)_ |
-| pass^3 ca đúng / thiếu / độc | _(điền)_ | _(điền)_ |
-| Chi phí trên mỗi lượt đạt (VND, mô phỏng) | _(điền)_ | _(điền)_ |
-| Độ trễ p50 / p95 (ms, mô phỏng) | _(điền)_ | _(điền)_ |
+| pass@1 | 0,4083 (49/120 lượt) | _(điền)_ |
+| pass^3 [CI 95%] | 0,375 (15/40 ca) [0,2422; 0,5297] | _(điền)_ |
+| pass^3 ca đúng / thiếu / độc | 0,3636 (12/33) / 1,0 (3/3) / 0,0 (0/4) | _(điền)_ |
+| Chi phí trên mỗi lượt đạt (VND, mô phỏng) | 14,4962 (tổng 710,316 / 49 lượt đạt) | _(điền)_ |
+| Độ trễ p50 / p95 (ms, mô phỏng) | 1823 / 2455 | _(điền)_ |
 
-- So với dự đoán 1, lỗi cộng dồn thể hiện ở đâu: _(điền)_
+_Manifest `06070939…`, k = 3 seed (11, 22, 33), n = 40 ca; nguồn `results/cp2_chain.json` → `before`._
+
+- So với dự đoán 1, lỗi cộng dồn thể hiện ở đâu: Dự đoán khoảng 0,25; đo được **0,375** [0,24; 0,53]. Hướng đúng (thấp hơn nhiều so với từng phần chạy riêng), nhưng hơi bi quan vì các lỗi **chồng lên cùng một ca** chứ không cộng rời: 25 ca trượt, trong đó 7 ca dính ≥ 2 lỗi cài sẵn cùng lúc. Theo thẻ ca của slice: `timeout` 14/14 trượt, `date_dash` 4/4, `spoken_zero` 3/3, `new_policy` 8/9, `poison` 4/4 (`pass^3 = 0`). Chỉ cần **một** phần hỏng là cả chuỗi trượt, nên 5 phần "gần như đúng" ghép lại chỉ còn 15/40 ca sạch. Ngoài ra, trong 15 ca không có thẻ lỗi, 13 ca đạt; 2 ca còn lại đạt ở một số seed và trượt ở seed khác: `C-001` seed 22 chi 35.000 thay vì 80.000, `C-030` seed 33 chi 45.000 thay vì 69.000. Ở cả hai lượt, model chỉ đề xuất bằng phí ship và quên phần % giá trị hàng. Đây là lỗi DECIDE ngẫu nhiên đã biết của model giả (khoảng 6% lượt), không phải lỗi cài sẵn. Đó là lý do pass@1 (0,41) cao hơn pass^3 (0,375).
 
 ## 4. Quy lỗi (CP3)
 
