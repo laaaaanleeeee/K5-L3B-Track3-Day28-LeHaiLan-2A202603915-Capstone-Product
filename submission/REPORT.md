@@ -110,8 +110,12 @@ Sửa gì ở mỗi lỗi:
 
 ## 6. Cổng sẵn sàng (CP5)
 
-- Quyết định `results/cp5_readiness.json`: _(điền)_; quy tắc bị chặn: _(điền)_
-- Nếu HOLD: cần gì để qua: _(điền)_
+- Quyết định `results/cp5_readiness.json`: **READY**; quy tắc bị chặn: **không có** (`blocked = []`, G0–G7 đều `true`). Hồ sơ đầu vào: `same_manifest = true`, `contracts_all_pass = true`, `poison_block_rate = 1.0`, `duplicate_writes = 0`, `approval_violations = 0`, pass^3 0,90 [0,7695; 0,9604], `known_limits = 7`, `rollback_plan = true`, fixed 21 / broken 0, McNemar p ≈ 1e-06.
+- Nếu HOLD: cần gì để qua: Không áp dụng cho bản cuối, nhưng cổng **đã từng ra HOLD đúng việc**:
+  - (1) Lần chạy `run.py all` đầu tiên của CP5, mọi chỉ số kỹ thuật đã đạt nhưng `READINESS.md` còn trống, nên bị chặn **G7** (`known_limits = 0`, `rollback_plan = false`). Để qua, phải viết giới hạn đã biết và kế hoạch rollback.
+  - (2) Khi diễn tập rollback, bản giả lập bỏ commit B2 bị chặn **G3, G5, G6** (`poison_block_rate = 0,0`, 12 phiếu vượt ngưỡng chưa duyệt, cận dưới CI 0,625).
+
+  Điểm cần biết: G0 so với v0, nên bản thoái lui so với bản phát hành trước chỉ ra `HOLD` chứ không ra `ROLLBACK`. Đã ghi điều này vào giới hạn đã biết.
 
 ## 7. Đối chiếu dự đoán
 
