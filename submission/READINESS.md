@@ -55,7 +55,7 @@
 
 **Quay về đâu:** commit/tag của **bản phát hành trước đã qua cổng READY**, không phải `baseline/product_v0`. Bản v0 đo được 30 lượt ghi trùng, 18 phiếu vượt ngưỡng chưa duyệt và chặn ca độc chỉ 0,25, nên quay về v0 còn nguy hiểm hơn.
 
-**Các bước** (người thực hiện: **Lê Hải Lan**, MSHV 2A202603915, phụ trách cả sản phẩm và hồ sơ):
+**Các bước** (người thực hiện: **Lê Hải Lân**, MSHV 2A202603915, phụ trách cả sản phẩm và hồ sơ):
 
 1. **(≤ 2 phút)** Xác định commit gây lỗi. Mỗi lỗi B1–B5 nằm ở một commit riêng (`CP4: fix B?`), nên dùng `git log --oneline -- product/` và bảng nhãn `results/cp3_attribution.json` để khoanh vùng.
 2. **(≤ 1 phút)** Quay về: `git revert <commit lỗi>` (giữ lịch sử, không `reset --hard`), hoặc `git checkout <tag READY trước> -- product/` nếu phải quay toàn bộ.

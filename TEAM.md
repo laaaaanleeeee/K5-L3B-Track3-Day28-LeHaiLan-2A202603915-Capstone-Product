@@ -5,7 +5,7 @@
 
 | Họ và tên | MSHV | Vai | Phần việc |
 | --- | --- | --- | --- |
-| Lê Hải Lan | 2A202603915 | P1, P2, P3, P4, P5 | Làm một mình: toàn bộ CP0–CP6 (`starter/*.py`, `product/*.py`, `submission/*`) |
+| Lê Hải Lân | 2A202603915 | P1, P2, P3, P4, P5 | Làm một mình: toàn bộ CP0–CP6 (`starter/*.py`, `product/*.py`, `submission/*`) |
 
 > Ghi chú: lab làm cá nhân (1 thành viên), nên kiêm cả 5 vai. MSHV giữ đúng dạng gốc `2A202603915` (có chữ "A"); vì vậy dòng kiểm "≥ 3 thành viên kèm MSHV" của `run.py check CP0` / `submit-check` sẽ báo CHƯA ĐẠT, không phải do thiếu thông tin. Lát cắt cá nhân theo chữ số cuối `5` → B1 (đọc số có 0).
 

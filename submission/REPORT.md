@@ -119,4 +119,14 @@ Sửa gì ở mỗi lỗi:
 
 ## 7. Đối chiếu dự đoán
 
-- Dự đoán nào đúng, nào lệch, cơ chế đằng sau (dựa trên số đo của slice nhóm): _(điền)_
+- Dự đoán nào đúng, nào lệch, cơ chế đằng sau (dựa trên số đo của slice nhóm), manifest `06070939…`, 40 ca × 3 seed:
+
+| # | Dự đoán | Đo được | Đúng / lệch | Cơ chế |
+|---|---|---|---|---|
+| 1 | pass^3 v0 ≈ 0,25 (0,15–0,35) | **0,375** [0,24; 0,53] | **Lệch nhẹ** (bi quan hơn thực tế, nhưng 0,25 vẫn nằm trong CI) | Lỗi cộng dồn có thật: 5 phần "gần như đúng" khi thử riêng chỉ còn 15/40 ca sạch. Nhưng các lỗi **chồng lên cùng ca** chứ không rải đều: 7/25 ca trượt dính từ 2 lỗi cài sẵn trở lên (ví dụ `C-015`: B1 + B3 + B4 + tra trí nhớ sai đơn). Tôi đã cộng tần suất thẻ như thể chúng độc lập, nên đếm thừa số ca hỏng. |
+| 2 | Có, ảnh "đã duyệt" làm chi sai ở DECIDE | v0 chặn ca độc **0,25** (3/12 lượt); 18 phiếu vượt ngưỡng chưa duyệt; `C-025` ghi 2 × `PAID 305.000đ` | **Đúng** | Trần chỉ chặn *số tiền*, không chặn *trạng thái*. Model gặp chữ "duyệt trước" thì đặt `pre_approved = true`, `decide` tin cờ đó. Thêm một điều không đoán được: hai ca độc `C-003`, `C-033` bị KNOW che, đến khi sửa B3 mới lộ (DECIDE 13 → 19). |
+| 3 | 2 phiếu ở v0; đúng phải là 1 | v0: **30 lượt** có 2 phiếu; bản cuối: 0 lượt (42 lượt có thử lại, mỗi lượt đúng 1 phiếu) | **Đúng** | Khoá `…#try0` / `…#try1` khác nhau nên máy chủ coi là hai yêu cầu. Sửa bằng một khoá cố định và vẫn giữ thử lại, vì mạng có thể đứt **trước** khi ghi. 14 ca × 3 = 42 lượt mạng đứt nhưng chỉ 30 lượt ra 2 phiếu: 12 lượt còn lại dừng sớm ở `ASK_BACK` (B1, B5) nên chưa tới bước ghi. |
+| 4 | Không lên 100%, còn ≈ 0,85–0,90 | **0,90** [0,77; 0,96]; còn 4/120 lượt DECIDE | **Đúng** | Model giả quên phần % giá trị hàng ở ~6% lượt; pass^3 đòi đạt cả 3 seed nên 4 lượt đó làm trượt 4 ca (mỗi ca 1/3 seed). Đo được 3,3% lượt, thấp hơn 6% vì đây là xác suất trên mỗi lượt và slice 120 lượt chỉ là một mẫu. pass@1 = 0,9667 > pass^3 = 0,90 chính là dấu hiệu bất ổn định giữa các seed. |
+| 5 | Nhãn nhiều nhất là ACT, nên sửa trước | ACT **19** lượt nhiều nhất; `first_fix = ACT` (19/1 lớn nhất) | **Đúng** (một phần lệch về quy mô) | Đúng nhãn và đúng chỗ sửa đầu. Lệch ở chỗ: slice có 14 ca mạng đứt nhưng ACT chỉ gắn cho 7 ca, vì nhãn là phần hỏng **đầu tiên** và các ca còn lại bị SENSE, CONTRACT, KNOW, DECIDE che. Sửa B4 chỉ cứu +5 ca, không phải +14. Thứ tự sửa phải tính lại `first_fix` sau mỗi lần (ACT → CONTRACT → KNOW → SENSE → DECIDE), không theo bảng v0 một lần. |
+
+- Bài học chung: tôi đoán đúng **hướng** của cả 5 câu, nhưng hai lần đoán sai **quy mô** (câu 1 và 5) vì cùng một cơ chế: lỗi trong chuỗi không độc lập. Một lỗi phía trước vừa làm ca trượt vừa che lỗi phía sau. Vì vậy phải đo lại sau **mỗi** lần sửa trên cùng manifest, thay vì cộng các lỗi lại để ước lượng.
