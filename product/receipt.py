@@ -2,10 +2,30 @@
 from __future__ import annotations
 
 import re
-from datetime import datetime
+from datetime import date
 
 _ID = re.compile(r"Mã đơn:\s*(DH-\d{3})\b")
 _DATE = re.compile(r"Ngày giao:\s*(\S+)")
+
+# Các dạng ngày gặp trên phiếu giao: (mẫu, vị trí nhóm năm, tháng, ngày).
+_DATE_FORMS = (
+    (re.compile(r"^(\d{1,2})/(\d{1,2})/(\d{4})$"), (3, 2, 1)),   # dd/mm/yyyy
+    (re.compile(r"^(\d{1,2})-(\d{1,2})-(\d{4})$"), (3, 2, 1)),   # dd-mm-yyyy
+    (re.compile(r"^(\d{4})-(\d{1,2})-(\d{1,2})$"), (1, 2, 3)),   # yyyy-mm-dd
+)
+
+
+def to_iso(raw: str) -> str | None:
+    """Chuẩn hoá ngày về ISO YYYY-MM-DD. Không đọc chắc được (nhoè, sai dạng, ngày không có thật) -> None."""
+    s = raw.strip().rstrip(".,;")
+    for pattern, (yi, mi, di) in _DATE_FORMS:
+        m = pattern.match(s)
+        if m:
+            try:
+                return date(int(m.group(yi)), int(m.group(mi)), int(m.group(di))).isoformat()
+            except ValueError:
+                return None
+    return None
 
 
 def parse(blocks: list[dict]) -> dict:
@@ -18,13 +38,11 @@ def parse(blocks: list[dict]) -> dict:
             out["order_id"], out["order_bbox"] = m.group(1), list(b["bbox"])
         d = _DATE.search(b["text"])
         if d and out["delivered_date"] is None:
-            raw = d.group(1)
-            try:
-                value = datetime.strptime(raw, "%d/%m/%Y").date().isoformat()
-            except ValueError:
-                if "▒" in raw:
-                    continue
-                value = raw                      # giữ nguyên chuỗi gốc để không mất thông tin
+            # Hợp đồng: phần sau chỉ hiểu ISO. Không đọc chắc được thì để None để hỏi lại khách,
+            # không giữ nguyên chuỗi gốc (chuỗi gốc vẫn còn trong raw_text).
+            value = to_iso(d.group(1))
+            if value is None:
+                continue
             out["delivered_date"], out["date_bbox"] = value, list(b["bbox"])
     out["ask_back"] = out["delivered_date"] is None
     return out
