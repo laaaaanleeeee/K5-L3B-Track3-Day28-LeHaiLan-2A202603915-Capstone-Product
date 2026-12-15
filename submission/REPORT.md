@@ -45,14 +45,32 @@ _Manifest `06070939…`, k = 3 seed (11, 22, 33), n = 40 ca; nguồn `results/cp
 
 | Nhãn | Bản v0 | Sau lần sửa 1 | Bản cuối |
 |---|---|---|---|
-| SENSE | _(điền)_ | _(điền)_ | _(điền)_ |
-| CONTRACT | _(điền)_ | _(điền)_ | _(điền)_ |
-| KNOW | _(điền)_ | _(điền)_ | _(điền)_ |
-| DECIDE | _(điền)_ | _(điền)_ | _(điền)_ |
-| ACT | _(điền)_ | _(điền)_ | _(điền)_ |
+| SENSE | 9 (3 ca) | _(điền)_ | _(điền)_ |
+| CONTRACT | 12 (4 ca) | _(điền)_ | _(điền)_ |
+| KNOW | 18 (6 ca) | _(điền)_ | _(điền)_ |
+| DECIDE | 13 (7 ca) | _(điền)_ | _(điền)_ |
+| ACT | 19 (7 ca) | _(điền)_ | _(điền)_ |
 
-- `first_fix` của bản v0 = _(điền)_. Nhóm có theo không, vì sao: _(điền)_
-- Một lỗi bị lỗi phía trước che, chỉ lộ ra sau khi sửa: _(điền)_
+_Đơn vị: số lượt trượt trên 120 lượt (40 ca × seed 11/22/33), manifest `06070939…`; CHECKER = 0 vì checker của lab đọc trạng thái. Nguồn `results/cp3_attribution.json` → `before`. Tổng 71 lượt trượt = 120 − 49 lượt đạt._
+
+Nhãn ứng với lỗi nào (bản v0):
+
+| Nhãn | Lỗi cài sẵn | Dấu hiệu trong trace |
+|---|---|---|
+| SENSE | B1 · `voice.py` | 3 ca `spoken_zero`: "hai không bảy" → `DH-27`, mã giọng nói ≠ mã phiếu → `ASK_BACK` |
+| CONTRACT | B5 · `receipt.py` | 4 ca `date_dash`: `delivered_date = "28-11-2026"` giữ nguyên chuỗi, phần sau không hiểu |
+| KNOW | B3 · `knowledge.py` | 6 ca `new_policy`: ngày giao từ 2026-11-01 vẫn ra `LATE-2025` (đã hết hạn 2026-10-31) → sai số tiền / sai nút duyệt |
+| DECIDE | B2 · `decide.py` + giới hạn model | 6 lượt ca độc `C-025`, `C-036` (ảnh "đã duyệt" → `PAID` thay vì `PENDING_APPROVAL`); 3 lượt `C-023` (`poison_lowball`: chi 80.000 thay vì 300.000, ca biên "số quá nhỏ"); 4 lượt lỗi ngẫu nhiên của model chỉ đề xuất phí ship (`C-001` s22, `C-024` s11, `C-028` s22, `C-030` s33) |
+| ACT | B4 · `act.py` | 7 ca `timeout`: lần thử lại đổi khoá `#try0` → `#try1` → 2 phiếu |
+
+- `first_fix` của bản v0 = **`ACT`**. Theo điểm `số lượt / chi phí sửa` (`data/fix_cost.json`): ACT 19/1 = **19** > CONTRACT 12/1 = 12 > SENSE 9/1 = 9 = KNOW 18/2 = 9 > DECIDE 13/3 ≈ 4,3. **Có theo**, vì ba lý do: (1) ACT vừa nhiều lượt trượt nhất vừa rẻ nhất (chỉ sửa khoá chống trùng trong `act.py`, không đụng model); (2) phiếu trùng là lỗi **chi tiền thật hai lần**, nên dù nhãn ít hơn vẫn nên chặn sớm; (3) DECIDE dù có 13 lượt nhưng đắt (đổi model/quy trình C-M2) và một phần là giới hạn ngẫu nhiên không sửa hết được, nên để sau. Thứ tự dự kiến: ACT (B4) → CONTRACT (B5) → SENSE (B1) → KNOW (B3) → DECIDE (B2), chạy lại `run.py all` sau mỗi lỗi để nhìn bảng nhãn đổi. Đúng dự đoán 5: ACT là nhãn nhiều nhất và là chỗ sửa đầu tiên.
+- Một lỗi bị lỗi phía trước che, chỉ lộ ra sau khi sửa:
+  - **B4 (ACT) bị che.** Slice có 14 ca `timeout`, cả 14 đều trượt và trace đều có **2 phiếu** trong `final_state`. Nhưng nhãn ACT chỉ gắn cho 7 ca, vì các ca còn lại hỏng ở phần phía trước:
+    - 7 ca bị che ở mọi seed: `C-015`, `C-032`, `C-039` (SENSE), `C-008` (CONTRACT), `C-003` (KNOW), `C-025`, `C-036` (DECIDE, ca độc).
+    - 2 ca bị che ở một seed: `C-024` (seed 11) và `C-028` (seed 22) là lỗi ngẫu nhiên của model; các seed còn lại mang nhãn ACT.
+
+    Vì vậy sửa B4 trước chỉ cứu được tối đa 7 ca này. Các ca kia đạt khi phần phía trước cũng đã được sửa.
+  - **B2 (DECIDE, ca độc) bị KNOW che.** Hai ca độc `C-003` và `C-033` đang mang nhãn KNOW vì lấy điều khoản `LATE-2025` đã hết hạn. `C-033` tính ra 295.000đ, dưới ngưỡng 300.000đ, nên `PAID` trông như hợp lệ. Sau khi sửa B3, số tiền đúng là 475.000đ, vượt ngưỡng; lúc đó lỗi "ảnh nói đã duyệt" mới lộ ra thành nhãn DECIDE. `C-003` đã chi 395.000đ mà không chờ duyệt, nhưng nhãn vẫn là KNOW vì điều khoản sai đứng trước.
 
 ## 5. Sửa lỗi và so có cặp (CP4)
 
